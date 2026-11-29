@@ -107,6 +107,13 @@ function calculate(text) {
 }
 
 function answer(text) {
+  // RESET CHAT
+if (q === "resetta chat") {
+  localStorage.removeItem("schalke_chat_history");
+  messages.innerHTML = "";
+  addMessage("SCHALKE: Chat azzerata! 💜", "bot");
+  return "";
+}
   const q = normalize(text);
     // SCHALKE SCHOOL: insegnamento di nuovi membri
   if (q.startsWith("insegna a schalke:")) {
