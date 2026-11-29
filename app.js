@@ -75,6 +75,7 @@ function calculate(text) {
 
 function answer(text) {
   const q = normalize(text);
+  const q = normalize(text);
 
   if (!membersDB || !kingdomDB) {
     return "⚠️ Non riesco ancora a consultare i registri.";
