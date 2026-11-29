@@ -1,0 +1,26 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#35105d"/>
+      <stop offset="1" stop-color="#090719"/>
+    </linearGradient>
+    <linearGradient id="purple" x2="0" y2="1">
+      <stop stop-color="#e4b5ff"/>
+      <stop offset="1" stop-color="#8735d5"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="110" fill="url(#bg)"/>
+  <circle cx="256" cy="260" r="205" fill="none" stroke="#a64dff" stroke-width="5" opacity=".5"/>
+  <path d="M170 125 L145 65 L215 105 L256 48 L297 105 L367 65 L342 125 Z"
+        fill="url(#purple)" stroke="#fff0ff" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="125" y="145" width="262" height="230" rx="85"
+        fill="#211332" stroke="url(#purple)" stroke-width="13"/>
+  <rect x="155" y="195" width="202" height="105" rx="42" fill="#080817" stroke="#9e53e8" stroke-width="6"/>
+  <ellipse cx="210" cy="245" rx="18" ry="25" fill="#bd80ff"/>
+  <ellipse cx="302" cy="245" rx="18" ry="25" fill="#bd80ff"/>
+  <path d="M215 330 Q256 365 297 330" fill="none" stroke="#d7a4ff" stroke-width="10" stroke-linecap="round"/>
+  <path d="M125 225 H95 M387 225 H417" stroke="#d7a4ff" stroke-width="13" stroke-linecap="round"/>
+  <text x="256" y="425" font-size="55" font-weight="bold" text-anchor="middle" fill="#e4b5ff" font-family="Arial">S</text>
+  <text x="256" y="475" font-size="19" text-anchor="middle" fill="white" letter-spacing="5" font-family="Arial">SCHALKE</text>
+</svg>
