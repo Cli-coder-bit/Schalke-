@@ -113,12 +113,19 @@ function answer(text) {
     q.includes("chi e") ||
     q.includes("codice")
   ) {
-    const found = membersDB.members.filter(member => {
-      const name = normalize(member.name || "");
-      const code = normalize(member.code || "");
+    const learnedMembers = SchalkeSchool.getLessons();
 
-      return q.includes(name) || q.includes(code);
-    });
+const allMembers = [
+  ...membersDB.members,
+  ...learnedMembers
+];
+
+const found = allMembers.filter(member => {
+  const name = normalize(member.name || "");
+  const code = normalize(member.code || "");
+
+  return q.includes(name) || q.includes(code);
+});
 
     if (found.length > 0) {
       return found.map(member =>
