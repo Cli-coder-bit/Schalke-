@@ -3,16 +3,29 @@ const messages = document.getElementById("messages");
 const input = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
 
-const replies = [
-  "🧠 Ho un'idea geniale!",
-  "😂 AHAHAHA! Non me l'aspettavo!",
-  "💜 Sono qui per aiutarti!",
-  "🌪️ CAOS! Ho mille idee!",
-  "🌑 Interessante... molto misterioso.",
-  "⚡ Analisi tecnologica completata!",
-  "⚔️ Non mi arrendo facilmente!",
-  "👑 SCHALKE prende il comando!"
-];
+let membersDB = null;
+let kingdomDB = null;
+
+// Caricamento dei registri ufficiali
+async function loadDatabases() {
+  try {
+    const [members, kingdom] = await Promise.all([
+      fetch("./members.json"),
+      fetch("./vastistardia.json")
+    ]);
+
+    if (!members.ok || !kingdom.ok) {
+      throw new Error("Registri non disponibili");
+    }
+
+    membersDB = await members.json();
+    kingdomDB = await kingdom.json();
+
+    console.log("SCHALKE: Registri caricati!");
+  } catch (error) {
+    console.error("Errore registri:", error);
+  }
+}
 
 function addMessage(text, type) {
   const p = document.createElement("p");
@@ -20,6 +33,123 @@ function addMessage(text, type) {
   p.textContent = text;
   messages.appendChild(p);
   messages.scrollTop = messages.scrollHeight;
+}
+
+function normalize(text) {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+// Calcoli matematici semplici
+function calculate(text) {
+  const match = text.match(
+    /(-?\d+(?:[.,]\d+)?)\s*([+\-*/x])\s*(-?\d+(?:[.,]\d+)?)/
+  );
+
+  if (!match) return null;
+
+  const a = Number(match[1].replace(",", "."));
+  const b = Number(match[3].replace(",", "."));
+  const op = match[2];
+
+  let result;
+
+  switch (op) {
+    case "+": result = a + b; break;
+    case "-": result = a - b; break;
+    case "*":
+    case "x": result = a * b; break;
+    case "/":
+      if (b === 0) return "Non è possibile dividere per zero!";
+      result = a / b;
+      break;
+  }
+
+  return Number.isFinite(result)
+    ? `🧠 Il risultato è ${result}.`
+    : "Non riesco a calcolare questo risultato.";
+}
+
+function answer(text) {
+  const q = normalize(text);
+
+  if (!membersDB || !kingdomDB) {
+    return "⚠️ Non riesco ancora a consultare i registri.";
+  }
+
+  // Matematica
+  const math = calculate(q);
+  if (math !== null) return math;
+
+  // Ricerca membri
+  if (
+    q.includes("membri") ||
+    q.includes("membro") ||
+    q.includes("chi e") ||
+    q.includes("codice")
+  ) {
+    const found = membersDB.members.filter(member => {
+      const name = normalize(member.name || "");
+      const code = normalize(member.code || "");
+
+      return q.includes(name) || q.includes(code);
+    });
+
+    if (found.length > 0) {
+      return found.map(member =>
+        `👤 ${member.name}\n` +
+        `Codice: ${member.code}\n` +
+        `Grado: ${member.rank || "Non specificato"}`
+      ).join("\n\n");
+    }
+
+    if (
+      q.includes("membri") ||
+      q.includes("membro")
+    ) {
+      return "📚 Nel registro risultano " +
+        membersDB.members.length +
+        " membri identificati.";
+    }
+
+    return "Non trovo questo membro nel registro ufficiale.";
+  }
+
+  // Informazioni su Vastistardia
+  const kingdom = kingdomDB.kingdom;
+
+  if (q.includes("popolazione")) {
+    return `🏰 Vastistardia ha una popolazione ufficiale di ${kingdom.population} abitanti.`;
+  }
+
+  if (q.includes("capitale")) {
+    return `🏛️ La capitale è ${kingdom.capital}.`;
+  }
+
+  if (q.includes("motto") || q.includes("frase ufficiale")) {
+    return "👑 " + kingdom.mottos.join("\n");
+  }
+
+  if (q.includes("simbolo")) {
+    return `Il simbolo ufficiale è ${kingdom.symbol}.`;
+  }
+
+  if (q.includes("vastistardia")) {
+    return `🏰 ${kingdom.name}\n` +
+      `Capitale: ${kingdom.capital}\n` +
+      `Popolazione: ${kingdom.population}\n` +
+      `Simbolo: ${kingdom.symbol}`;
+  }
+
+  if (q.includes("ciao") || q.includes("salve")) {
+    return "💜 Ciao! Sono SCHALKE, l'IA di Vastistardia.";
+  }
+
+  return "🧠 Non conosco ancora questa risposta. " +
+    "Non voglio inventare informazioni!";
 }
 
 function sendMessage() {
@@ -30,33 +160,26 @@ function sendMessage() {
   addMessage("TU: " + text, "user");
   input.value = "";
 
-  const reply = replies[
-    Math.floor(Math.random() * replies.length)
-  ];
+  const reply = answer(text);
 
   setTimeout(() => {
     addMessage("SCHALKE: " + reply, "bot");
-  }, 500);
+  }, 250);
 }
 
 sendButton.addEventListener("click", sendMessage);
 
-input.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    sendMessage();
-  }
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
 });
 
-// Registrazione del Service Worker
+// Avvio
+loadDatabases();
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("./sw.js")
-      .then(() => {
-        console.log("SCHALKE: Service Worker attivo!");
-      })
-      .catch((error) => {
-        console.error("Errore Service Worker:", error);
-      });
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("SCHALKE: Service Worker attivo!"))
+      .catch(error => console.error(error));
   });
-}
+                                           }
