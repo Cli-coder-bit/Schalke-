@@ -230,7 +230,7 @@ function sendMessage() {
   input.value = "";
 
   const reply = answer(text);
-
+  if (!reply) return; 
   setTimeout(() => {
     addMessage("SCHALKE: " + reply, "bot");
   }, 250);
