@@ -6,7 +6,8 @@ const FILES = [
   "./index.html",
   "./style.css",
   "./app.js",
-  "./manifest.json"
+  "./manifest.json",
+  "./schalke-icon.svg"
 ];
 
 self.addEventListener("install", (event) => {
