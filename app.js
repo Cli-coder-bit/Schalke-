@@ -75,7 +75,28 @@ function calculate(text) {
 
 function answer(text) {
   const q = normalize(text);
-  const q = normalize(text);
+    // SCHALKE SCHOOL: insegnamento di nuovi membri
+  if (q.startsWith("insegna a schalke:")) {
+    const data = text.split(":")[1];
+
+    if (!data) {
+      return "Scrivi: nome, codice, grado";
+    }
+
+    const parts = data.split(",").map(x => x.trim());
+
+    if (parts.length < 2) {
+      return "Servono almeno nome e codice!";
+    }
+
+    const result = SchalkeSchool.teach({
+      name: parts[0],
+      code: parts[1],
+      rank: parts[2] || "Non specificato"
+    });
+
+    return result.message;
+  }
 
   if (!membersDB || !kingdomDB) {
     return "⚠️ Non riesco ancora a consultare i registri.";
