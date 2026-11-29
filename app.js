@@ -107,13 +107,7 @@ function calculate(text) {
 }
 
 function answer(text) {
-  // RESET CHAT
-if (q startsWith "resetta chat") {
-  localStorage.removeItem("schalke_chat_history");
-  messages.innerHTML = "";
-  addMessage("SCHALKE: Chat azzerata! 💜", "bot");
-  return "";
-}
+  
   const q = normalize(text);
     // SCHALKE SCHOOL: insegnamento di nuovi membri
   if (q.startsWith("insegna a schalke:")) {
@@ -137,7 +131,13 @@ if (q startsWith "resetta chat") {
 
     return result.message;
   }
-
+// RESET CHAT
+if (q startsWith "resetta chat") {
+  localStorage.removeItem("schalke_chat_history");
+  messages.innerHTML = "";
+  addMessage("SCHALKE: Chat azzerata! 💜", "bot");
+  return "";
+}
   if (!membersDB || !kingdomDB) {
     return "⚠️ Non riesco ancora a consultare i registri.";
   }
