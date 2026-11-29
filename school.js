@@ -7,6 +7,20 @@ const SchalkeSchool = {
       localStorage.getItem(this.storageKey) || "[]"
     );
   },
+  forget(code) {
+  const lessons = this.getLessons();
+
+  const updated = lessons.filter(
+    member => member.code.toLowerCase() !== code.toLowerCase()
+  );
+
+  localStorage.setItem(
+    this.storageKey,
+    JSON.stringify(updated)
+  );
+
+  return updated.length < lessons.length;
+},
 
   teach(member) {
     if (!member.name || !member.code) {
