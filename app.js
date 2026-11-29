@@ -27,13 +27,46 @@ async function loadDatabases() {
   }
 }
 
-function addMessage(text, type) {
+
+function addMessage(text, type, save = true) {
   const p = document.createElement("p");
   p.className = type;
   p.textContent = text;
   messages.appendChild(p);
   messages.scrollTop = messages.scrollHeight;
+
+  if (save) {
+    const history = JSON.parse(
+      localStorage.getItem("schalke_chat_history") || "[]"
+    );
+
+    history.push({ text, type });
+
+    // Conserva al massimo 200 messaggi
+    localStorage.setItem(
+      "schalke_chat_history",
+      JSON.stringify(history.slice(-200))
+    );
+  }
 }
+
+function restoreChat() {
+  const history = JSON.parse(
+    localStorage.getItem("schalke_chat_history") || "[]"
+  );
+
+  messages.innerHTML = "";
+
+  if (history.length === 0) {
+    addMessage("SCHALKE: Sono pronto! 😎", "bot");
+    return;
+  }
+
+  history.forEach(message => {
+    addMessage(message.text, message.type, false);
+  });
+}
+
 
 function normalize(text) {
   return text
