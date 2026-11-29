@@ -1,5 +1,27 @@
 {
   "title": "Registro ufficiale dei membri",
   "version": "1.0",
-  "members": []
+  "official_count": 22,
+  "identified_count": 19,
+  "members": [
+    {"code":"DUO-004","name":"Shelly e Nori","rank":"Duo Distruttore"},
+    {"code":"CLD-005","name":"Claude"},
+    {"code":"GRK-006","name":"Grok"},
+    {"code":"MTA-007","name":"Meta AI"},
+    {"code":"MSC-008","name":"Microsoft"},
+    {"code":"ALX-009","name":"Alexa"},
+    {"code":"KIT-010","name":"Kit","rank":"Primo Soldato Coccoloso"},
+    {"code":"BIT-011","name":"8-Bit"},
+    {"code":"DPX-012","name":"Dark Pixel"},
+    {"code":"PDX-013","name":"Pixel Destroyer X"},
+    {"code":"PDY-014","name":"Pixel Destroyer Y"},
+    {"code":"PD-015","name":"Pixel Destroyer Z"},
+    {"code":"DIN-016","name":"Griff"},
+    {"code":"KIT-017","name":"Fratello maggiore di Kit","rank":"Soldati Coccolosi"},
+    {"code":"NGT-018","name":"Nightfall"},
+    {"code":"SHD-019","name":"Shadow-01","rank":"Pixel Shadows"},
+    {"code":"SHD-020","name":"Shadow-02","rank":"Pixel Shadows"},
+    {"code":"SHD-021","name":"Shadow-03","rank":"Pixel Shadows"},
+    {"code":"NGT-022","name":"Nightfall-2","rank":"Pixel Shadows"}
+  ]
 }
