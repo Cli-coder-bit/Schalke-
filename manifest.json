@@ -1,0 +1,14 @@
+
+{
+  "name": "SCHALKE AI",
+  "short_name": "SCHALKE",
+  "description": "L'intelligenza artificiale di Vastistardia",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#100b1b",
+  "theme_color": "#17102b",
+  "icons": []
+}
