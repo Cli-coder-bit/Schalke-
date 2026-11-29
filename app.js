@@ -108,7 +108,7 @@ function calculate(text) {
 
 function answer(text) {
   // RESET CHAT
-if (q === "resetta chat") {
+if (q startsWith "resetta chat") {
   localStorage.removeItem("schalke_chat_history");
   messages.innerHTML = "";
   addMessage("SCHALKE: Chat azzerata! 💜", "bot");
