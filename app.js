@@ -224,8 +224,6 @@ const found = allMembers.filter(member => {
 function sendMessage() {
   const text = input.value.trim();
 
-  if (!text) return;
-
   addMessage("TU: " + text, "user");
   input.value = "";
 
