@@ -220,17 +220,18 @@ const found = allMembers.filter(member => {
   return "🧠 Non conosco ancora questa risposta. " +
     "Non voglio inventare informazioni!";
 }
-
 function sendMessage() {
   const text = input.value.trim();
+
+  if (!text) return;
 
   addMessage("TU: " + text, "user");
   input.value = "";
 
   const reply = answer(text);
-  
-  if (!reply) return; 
-  
+
+  if (!reply) return;
+
   setTimeout(() => {
     addMessage("SCHALKE: " + reply, "bot");
   }, 250);
