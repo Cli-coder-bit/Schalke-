@@ -1,7 +1,12 @@
-const SchalkeSchool = {
-  mode: "teacher",
 
-  lessons: [],
+const SchalkeSchool = {
+  storageKey: "schalke_school_members",
+
+  getLessons() {
+    return JSON.parse(
+      localStorage.getItem(this.storageKey) || "[]"
+    );
+  },
 
   teach(member) {
     if (!member.name || !member.code) {
@@ -11,16 +16,34 @@ const SchalkeSchool = {
       };
     }
 
-    this.lessons.push(member);
+    const lessons = this.getLessons();
+
+    const exists = lessons.some(
+      item => item.code.toLowerCase() === member.code.toLowerCase()
+    );
+
+    if (exists) {
+      return {
+        success: false,
+        message: "Questo codice esiste già!"
+      };
+    }
+
+    lessons.push({
+      name: member.name.trim(),
+      code: member.code.trim(),
+      rank: member.rank || "Non specificato"
+    });
+
+    localStorage.setItem(
+      this.storageKey,
+      JSON.stringify(lessons)
+    );
 
     return {
       success: true,
-      message: `Lezione completata! Ho imparato chi è ${member.name}.`
+      message: `Ho imparato chi è ${member.name}!`
     };
-  },
-
-  getLessons() {
-    return this.lessons;
   }
 };
 
