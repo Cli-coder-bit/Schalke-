@@ -236,6 +236,7 @@ input.addEventListener("keydown", event => {
 });
 
 // Avvio
+restoreChat();
 loadDatabases();
 
 if ("serviceWorker" in navigator) {
