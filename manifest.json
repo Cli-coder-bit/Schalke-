@@ -10,5 +10,12 @@
   "orientation": "portrait",
   "background_color": "#100b1b",
   "theme_color": "#17102b",
-  "icons": []
+  "icons": [
+    {
+      "src": "./schalke-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
