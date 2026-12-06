@@ -6,28 +6,6 @@ const sendButton = document.getElementById("sendButton");
 let membersDB = null;
 let kingdomDB = null;
 
-// Caricamento dei registri ufficiali
-async function loadDatabases() {
-  try {
-    const [members, kingdom] = await Promise.all([
-      fetch("./members.json"),
-      fetch("./vastistardia.json")
-    ]);
-
-    if (!members.ok || !kingdom.ok) {
-      throw new Error("Registri non disponibili");
-    }
-
-    membersDB = await members.json();
-    kingdomDB = await kingdom.json();
-
-    console.log("SCHALKE: Registri caricati!");
-  } catch (error) {
-    console.error("Errore registri:", error);
-  }
-}
-
-
 function addMessage(text, type, save = true) {
   const p = document.createElement("p");
   p.className = type;
