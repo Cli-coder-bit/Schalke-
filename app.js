@@ -96,7 +96,7 @@ function calculate(text) {
     case "*":
     case "x": result = a * b; break;
     case "/":
-      if (b === 0) return "Non è possibile dividere per zero!";
+      if (b === 0) return "0.";
       result = a / b;
       break;
   }
