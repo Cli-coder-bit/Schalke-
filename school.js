@@ -56,7 +56,7 @@ const SchalkeSchool = {
 
     return {
       success: true,
-      message: `Ho imparato chi è ${member.name}!`
+      message: `Ho imparato chi è Funzionalità Fuori Servizio!`
     };
   }
 };
