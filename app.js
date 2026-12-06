@@ -74,7 +74,7 @@ function calculate(text) {
     case "*":
     case "x": result = a * b; break;
     case "/":
-      if (b === 0) return "0.";
+      if (b === 0) return "Il risultato è 0, visto che hai 0 cose e le dividi per 0 gruppi.";
       result = a / b;
       break;
   }
@@ -89,18 +89,8 @@ function answer(text) {
   const q = normalize(text);
     // SCHALKE SCHOOL: insegnamento di nuovi membri
   if (q.startsWith("insegna a schalke:")) {
-    const data = text.split(":")[1];
-
-    if (!data) {
-      return "Scrivi: nome, codice, grado";
-    }
-
-    const parts = data.split(",").map(x => x.trim());
-
-    if (parts.length < 2) {
-      return "Servono almeno nome e codice!";
-    }
-
+    const data = text.split(":")[1]
+    
     const result = SchalkeSchool.teach({
       name: parts[0],
       code: parts[1],
@@ -116,80 +106,10 @@ if (q.startsWith("resetta chat")) {
   addMessage("SCHALKE: Chat azzerata! 💜", "bot");
   return "";
 }
-  if (!membersDB || !kingdomDB) {
-    return "⚠️ Non riesco ancora a consultare i registri.";
-  }
-
+  
   // Matematica
   const math = calculate(q);
   if (math !== null) return math;
-
-  // Ricerca membri
-  if (
-    q.includes("membri") ||
-    q.includes("membro") ||
-    q.includes("chi e") ||
-    q.includes("codice")
-  ) {
-    const learnedMembers = SchalkeSchool.getLessons();
-
-const allMembers = [
-  ...membersDB.members,
-  ...learnedMembers
-];
-
-const found = allMembers.filter(member => {
-  const name = normalize(member.name || "");
-  const code = normalize(member.code || "");
-
-  return q.includes(name) || q.includes(code);
-});
-
-    if (found.length > 0) {
-      return found.map(member =>
-        `👤 ${member.name}\n` +
-        `Codice: ${member.code}\n` +
-        `Grado: ${member.rank || "Non specificato"}`
-      ).join("\n\n");
-    }
-
-    if (
-      q.includes("membri") ||
-      q.includes("membro")
-    ) {
-      return "📚 Nel registro risultano " +
-        membersDB.members.length +
-        " membri identificati.";
-    }
-
-    return "Non trovo questo membro nel registro ufficiale.";
-  }
-
-  // Informazioni su Vastistardia
-  const kingdom = kingdomDB.kingdom;
-
-  if (q.includes("popolazione")) {
-    return `🏰 Vastistardia ha una popolazione ufficiale di ${kingdom.population} abitanti.`;
-  }
-
-  if (q.includes("capitale")) {
-    return `🏛️ La capitale è ${kingdom.capital}.`;
-  }
-
-  if (q.includes("motto") || q.includes("frase ufficiale")) {
-    return "👑 " + kingdom.mottos.join("\n");
-  }
-
-  if (q.includes("simbolo")) {
-    return `Il simbolo ufficiale è ${kingdom.symbol}.`;
-  }
-
-  if (q.includes("vastistardia")) {
-    return `🏰 ${kingdom.name}\n` +
-      `Capitale: ${kingdom.capital}\n` +
-      `Popolazione: ${kingdom.population}\n` +
-      `Simbolo: ${kingdom.symbol}`;
-  }
 
   if (q.includes("ciao") || q.includes("salve")) {
     return "💜 Ciao! Sono SCHALKE, l'IA di Vastistardia.";
