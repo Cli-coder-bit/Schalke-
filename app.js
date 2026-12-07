@@ -112,7 +112,7 @@ if (q.startsWith("resetta chat")) {
   if (math !== null) return math;
 
   if (q.includes("ciao") || q.includes("salve")) {
-    return "💜 Ciao! Sono SCHALKE, l'IA di Vastistardia.";
+    return "💜 Ciao! Sono SCHALKE, l'IA di Github.";
   }
 
   return "🧠 Non conosco ancora questa risposta. " +
