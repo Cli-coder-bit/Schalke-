@@ -134,3 +134,39 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* SCHALKE LIVE */
+.live-panel {
+  text-align: center;
+  background: linear-gradient(145deg, #211630, #17102b);
+  border-color: #8c58c5;
+}
+.live-orb {
+  width: 92px;
+  height: 92px;
+  margin: 18px auto 10px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 34px;
+  background: radial-gradient(circle, #9d68e8, #352052 70%);
+  border: 2px solid #c59aff;
+  box-shadow: 0 0 24px #a45ce066;
+}
+.live-panel.is-listening .live-orb {
+  animation: livePulse 1.2s ease-in-out infinite alternate;
+  box-shadow: 0 0 32px #8e6cff;
+}
+.live-panel.is-speaking .live-orb {
+  animation: livePulse .45s ease-in-out infinite alternate;
+  background: radial-gradient(circle, #d6a8ff, #4a2674 70%);
+}
+.live-status { color: #d7b8fa; min-height: 1.4em; }
+.live-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0; }
+.live-buttons button { min-width: 130px; }
+.live-panel small { display: block; color: #bda8d3; line-height: 1.45; }
+@keyframes livePulse {
+  from { transform: scale(.96); filter: brightness(.9); }
+  to { transform: scale(1.06); filter: brightness(1.25); }
+}
