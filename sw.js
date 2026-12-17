@@ -1,11 +1,12 @@
 
-const CACHE_NAME = "schalke-v3";
+const CACHE_NAME = "schalke-live-v1";
 
 const FILES = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
+  "./school.js",
   "./manifest.json",
   "./schalke-icon.svg"
 ];
