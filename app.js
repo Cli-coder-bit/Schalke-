@@ -87,6 +87,11 @@ function calculate(text) {
 function answer(text) {
   
   const q = normalize(text);
+
+  // Saluto: SCHALKE risponde con il suo ottimismo al 101%.
+  if (/\b(come stai|come va|tutto bene)\b/.test(q)) {
+    return "Sto alla grande! Felicità al 101%!";
+  }
     // SCHALKE SCHOOL: insegnamento di nuovi membri
   if (q.startsWith("insegna a schalke:")) {
     const data = text.split(":")[1]
