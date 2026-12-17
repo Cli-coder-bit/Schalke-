@@ -88,6 +88,11 @@ function answer(text) {
   
   const q = normalize(text);
 
+  // SOS: la sicurezza ha la priorità sulle risposte ordinarie.
+  if (/\bsos\b/.test(q)) {
+    return "Stai bene? Se sei in pericolo, non restare in chat: chiama subito il 112.";
+  }
+
   // Saluto: SCHALKE risponde con il suo ottimismo al 101%.
   if (/\b(come stai|come va|tutto bene)\b/.test(q)) {
     return "Sto alla grande! Felicità al 101%!";
@@ -145,6 +150,179 @@ sendButton.addEventListener("click", sendMessage);
 input.addEventListener("keydown", event => {
   if (event.key === "Enter") sendMessage();
 });
+
+
+
+// SCHALKE LIVE — conversazione vocale tramite API vocali del browser.
+(function initSchalkeLive() {
+  const liveButton = document.getElementById("liveButton");
+  const stopButton = document.getElementById("liveStopButton");
+  const interruptButton = document.getElementById("liveInterruptButton");
+  const livePanel = document.querySelector(".live-panel");
+  const liveStatus = document.getElementById("liveStatus");
+  if (!liveButton || !stopButton || !liveStatus) return;
+
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let liveActive = false;
+  let speaking = false;
+  let recognitionRunning = false;
+
+  function getName() {
+    return (localStorage.getItem("schalke_user_name") ||
+      localStorage.getItem("schalke_profile_name") || "").trim();
+  }
+
+  function setStatus(message, mode) {
+    liveStatus.textContent = message;
+    if (livePanel) {
+      livePanel.classList.toggle("is-listening", mode === "listening");
+      livePanel.classList.toggle("is-speaking", mode === "speaking");
+    }
+    if (interruptButton) interruptButton.hidden = mode !== "speaking";
+  }
+
+  function getItalianVoice() {
+    const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    return voices.find(v => /google.*italian|google.*italiano|italian.*google/i.test(v.name)) ||
+      voices.find(v => /^it(-|_)?IT$/i.test(v.lang)) ||
+      voices.find(v => /^it/i.test(v.lang)) || null;
+  }
+
+  function startRecognition() {
+    if (!liveActive || speaking || !recognition || recognitionRunning) return;
+    try { recognition.start(); } catch (error) {}
+  }
+
+  function speak(text) {
+    if (!liveActive || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "it-IT";
+    utterance.rate = 1;
+    utterance.pitch = 1.03;
+    const voice = getItalianVoice();
+    if (voice) utterance.voice = voice;
+
+    utterance.onstart = () => {
+      speaking = true;
+      setStatus("SCHALKE sta parlando…", "speaking");
+    };
+    utterance.onend = () => {
+      speaking = false;
+      if (liveActive) {
+        setStatus("Ti ascolto…", "listening");
+        setTimeout(startRecognition, 350);
+      }
+    };
+    utterance.onerror = () => {
+      speaking = false;
+      if (liveActive) {
+        setStatus("Ti ascolto…", "listening");
+        setTimeout(startRecognition, 350);
+      }
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function voiceLineFor(text, reply) {
+    const q = normalize(text);
+    const name = getName();
+    if (q.startsWith("buongiorno")) {
+      return name ? "Buongiorno " + name + "! Sono Sholkheh!" : "Buongiorno! Sono Sholkheh!";
+    }
+    const result = reply.match(/Il risultato è\s*(-?\d+(?:[.,]\d+)?)/i);
+    if (result) return "Il risultato è " + result[1] + "!";
+    if (/\b(a presto|arrivederci|ciao)\b/.test(q) && q.length < 45) {
+      return name ? "Allora a presto " + name + "!" : "Allora a presto!";
+    }
+    return reply.replace(/SCHALKE/gi, "Sholkheh");
+  }
+
+  function handleFinalTranscript(transcript) {
+    const text = transcript.trim();
+    if (!text || !liveActive) return;
+    addMessage("TU: " + text, "user");
+    const reply = answer(text);
+    if (!reply) {
+      speaking = false;
+      setTimeout(startRecognition, 250);
+      return;
+    }
+    addMessage("SCHALKE: " + reply, "bot");
+    speak(voiceLineFor(text, reply));
+  }
+
+  function stopLive() {
+    liveActive = false;
+    speaking = false;
+    if (recognition) {
+      try { recognition.stop(); } catch (error) {}
+    }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    recognitionRunning = false;
+    liveButton.hidden = false;
+    stopButton.hidden = true;
+    if (interruptButton) interruptButton.hidden = true;
+    setStatus("Live terminato", "");
+  }
+
+  liveButton.addEventListener("click", () => {
+    if (liveActive) return;
+    if (!Recognition || !("speechSynthesis" in window)) {
+      setStatus("Questo browser non supporta tutte le funzioni vocali. Prova Chrome.", "");
+      return;
+    }
+    recognition = new Recognition();
+    recognition.lang = "it-IT";
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.onstart = () => {
+      recognitionRunning = true;
+      if (!speaking) setStatus("Ti ascolto…", "listening");
+    };
+    recognition.onresult = event => {
+      let transcript = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) transcript += event.results[i][0].transcript + " ";
+      }
+      if (transcript.trim()) {
+        speaking = true;
+        try { recognition.stop(); } catch (error) {}
+        handleFinalTranscript(transcript);
+      }
+    };
+    recognition.onerror = event => {
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        setStatus("Microfono non autorizzato: abilita il permesso nelle impostazioni del browser.", "");
+        stopLive();
+      } else if (event.error !== "no-speech" && liveActive) {
+        setStatus("Problema con il microfono: " + event.error, "");
+      }
+    };
+    recognition.onend = () => {
+      recognitionRunning = false;
+      if (liveActive && !speaking) setTimeout(startRecognition, 350);
+    };
+
+    liveActive = true;
+    liveButton.hidden = true;
+    stopButton.hidden = false;
+    setStatus("SCHALKE si sta preparando…", "speaking");
+    speak("Ciao! Sono Sholkheh, pronto a parlare con te!");
+  });
+
+  stopButton.addEventListener("click", stopLive);
+  if (interruptButton) {
+    interruptButton.addEventListener("click", () => {
+      if (!liveActive) return;
+      window.speechSynthesis.cancel();
+      speaking = false;
+      setStatus("Ti ascolto…", "listening");
+      setTimeout(startRecognition, 250);
+    });
+  }
+})();
 
 // Avvio
 restoreChat();
