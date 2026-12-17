@@ -182,13 +182,6 @@ input.addEventListener("keydown", event => {
     if (interruptButton) interruptButton.hidden = mode !== "speaking";
   }
 
-  function getItalianVoice() {
-    const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-    return voices.find(v => /google.*italian|google.*italiano|italian.*google/i.test(v.name)) ||
-      voices.find(v => /^it(-|_)?IT$/i.test(v.lang)) ||
-      voices.find(v => /^it/i.test(v.lang)) || null;
-  }
-
   function startRecognition() {
     if (!liveActive || speaking || !recognition || recognitionRunning) return;
     try { recognition.start(); } catch (error) {}
@@ -201,8 +194,8 @@ input.addEventListener("keydown", event => {
     utterance.lang = "it-IT";
     utterance.rate = 1;
     utterance.pitch = 1.03;
-    const voice = getItalianVoice();
-    if (voice) utterance.voice = voice;
+    // Lasciamo la voce predefinita del dispositivo: può così usare Google TTS / Voce 3
+    // se è quella selezionata nelle impostazioni Android.
 
     utterance.onstart = () => {
       speaking = true;
@@ -233,7 +226,7 @@ input.addEventListener("keydown", event => {
     }
     const result = reply.match(/Il risultato è\s*(-?\d+(?:[.,]\d+)?)/i);
     if (result) return "Il risultato è " + result[1] + "!";
-    if (/\b(a presto|arrivederci|ciao)\b/.test(q) && q.length < 45) {
+    if (/\b(a presto|arrivederci|buona notte)\b/.test(q) && q.length < 45) {
       return name ? "Allora a presto " + name + "!" : "Allora a presto!";
     }
     return reply.replace(/SCHALKE/gi, "Sholkheh");
@@ -326,7 +319,7 @@ input.addEventListener("keydown", event => {
 
 // Avvio
 restoreChat();
-loadDatabases();
+if (typeof loadDatabases === "function") loadDatabases();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
