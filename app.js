@@ -160,6 +160,8 @@ input.addEventListener("keydown", event => {
   const interruptButton = document.getElementById("liveInterruptButton");
   const livePanel = document.querySelector(".live-panel");
   const liveStatus = document.getElementById("liveStatus");
+  const voiceSelect = document.getElementById("liveVoiceSelect");
+  const voiceInfo = document.getElementById("liveVoiceInfo");
   if (!liveButton || !stopButton || !liveStatus) return;
 
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -167,6 +169,50 @@ input.addEventListener("keydown", event => {
   let liveActive = false;
   let speaking = false;
   let recognitionRunning = false;
+
+  let availableVoices = [];
+  const VOICE_KEY = "schalke_live_voice_uri";
+
+  function refreshVoices() {
+    if (!("speechSynthesis" in window) || !voiceSelect) return;
+    availableVoices = window.speechSynthesis.getVoices();
+    const italian = availableVoices.filter(v => /^it(-|_)/i.test(v.lang || ""));
+    const preferred = italian.find(v => /google/i.test(v.name + " " + v.voiceURI) && /(3|third|voce)/i.test(v.name + " " + v.voiceURI))
+      || italian.find(v => /google/i.test(v.name + " " + v.voiceURI));
+    const saved = localStorage.getItem(VOICE_KEY);
+    voiceSelect.innerHTML = "";
+    if (!availableVoices.length) {
+      voiceSelect.add(new Option("Voci non ancora disponibili", ""));
+      if (voiceInfo) voiceInfo.textContent = "Il browser non ha ancora restituito l'elenco delle voci.";
+      return;
+    }
+    availableVoices.forEach((voice, index) => {
+      const label = voice.name + " (" + voice.lang + ")" + (voice.default ? " — predefinita" : "");
+      voiceSelect.add(new Option(label, voice.voiceURI || String(index)));
+    });
+    let selected = availableVoices.find(v => v.voiceURI === saved);
+    if (!selected && preferred) selected = preferred;
+    if (!selected) selected = availableVoices.find(v => /^it(-|_)/i.test(v.lang || "") && v.default) || italian[0] || availableVoices[0];
+    voiceSelect.value = selected ? (selected.voiceURI || String(availableVoices.indexOf(selected))) : "";
+    if (voiceInfo) {
+      const hasGoogleItalian = italian.some(v => /google/i.test(v.name + " " + v.voiceURI));
+      voiceInfo.textContent = hasGoogleItalian
+        ? "Voce italiana Google rilevata. Seleziona quella desiderata dall’elenco."
+        : "La voce Google TTS/Voce 3 non compare nell’elenco del browser. Verifica che Google sia il motore TTS Android e riapri SCHALKE.";
+    }
+  }
+
+  if (voiceSelect) {
+    voiceSelect.addEventListener("change", () => {
+      const chosen = availableVoices.find(v => (v.voiceURI || String(availableVoices.indexOf(v))) === voiceSelect.value);
+      if (chosen) localStorage.setItem(VOICE_KEY, chosen.voiceURI || "");
+    });
+  }
+  if ("speechSynthesis" in window) {
+    refreshVoices();
+    window.speechSynthesis.addEventListener?.("voiceschanged", refreshVoices);
+    setTimeout(refreshVoices, 500);
+  }
 
   function getName() {
     return (localStorage.getItem("schalke_user_name") ||
@@ -194,8 +240,9 @@ input.addEventListener("keydown", event => {
     utterance.lang = "it-IT";
     utterance.rate = 1;
     utterance.pitch = 1.03;
-    // Lasciamo la voce predefinita del dispositivo: può così usare Google TTS / Voce 3
-    // se è quella selezionata nelle impostazioni Android.
+    const savedVoice = voiceSelect && voiceSelect.value;
+    const chosenVoice = availableVoices.find(v => (v.voiceURI || String(availableVoices.indexOf(v))) === savedVoice);
+    if (chosenVoice) utterance.voice = chosenVoice;
 
     utterance.onstart = () => {
       speaking = true;
