@@ -44,10 +44,22 @@
         <p class="bot">SCHALKE: Sono pronto! 😎</p>
       </div>
       <div class="input-area">
-  <input id="messageInput" placeholder="Scrivi un messaggio...">
-  <button id="voiceButton" type="button" title="Parla con SCHALKE">🎤</button>
-  <button id="sendButton">Invia</button>
+        <input id="messageInput" placeholder="Scrivi un messaggio...">
+        <button id="voiceButton" type="button" title="Parla con SCHALKE">🎤</button>
+        <button id="sendButton">Invia</button>
       </div>
+      <section class="live-panel" aria-labelledby="liveTitle">
+        <h2 id="liveTitle">🎙️ SCHALKE LIVE</h2>
+        <p>Parla con SCHALKE a voce, senza digitare.</p>
+        <div id="liveOrb" class="live-orb" aria-hidden="true">🔵</div>
+        <p id="liveStatus" class="live-status" role="status" aria-live="polite">Live non attivo</p>
+        <div class="live-buttons">
+          <button id="liveButton" type="button">🎙️ Avvia Live</button>
+          <button id="liveInterruptButton" type="button" hidden>⏸️ Interrompi voce</button>
+          <button id="liveStopButton" type="button" hidden>⏹️ Termina Live</button>
+        </div>
+        <small>Richiede microfono e supporto vocale del browser. La voce disponibile dipende dalle voci installate sul dispositivo.</small>
+      </section>
     </section>
   </main>
 
