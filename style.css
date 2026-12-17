@@ -171,22 +171,3 @@ footer {
   to { transform: scale(1.06); filter: brightness(1.25); }
 }
 
-
-.live-voice-label {
-  display: block;
-  margin: 12px 0 6px;
-  color: #d9b2ff;
-  font-weight: bold;
-}
-#liveVoiceSelect {
-  width: 100%;
-  max-width: 100%;
-  padding: 11px;
-  border: 1px solid #8056a5;
-  border-radius: 10px;
-  background: #130d20;
-  color: #f7f0ff;
-}
-#liveVoiceInfo {
-  margin-top: 6px;
-}
