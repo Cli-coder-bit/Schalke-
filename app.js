@@ -160,8 +160,6 @@ input.addEventListener("keydown", event => {
   const interruptButton = document.getElementById("liveInterruptButton");
   const livePanel = document.querySelector(".live-panel");
   const liveStatus = document.getElementById("liveStatus");
-  const voiceSelect = document.getElementById("liveVoiceSelect");
-  const voiceInfo = document.getElementById("liveVoiceInfo");
   if (!liveButton || !stopButton || !liveStatus) return;
 
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -170,56 +168,6 @@ input.addEventListener("keydown", event => {
   let speaking = false;
   let recognitionRunning = false;
 
-  let availableVoices = [];
-  const VOICE_KEY = "schalke_live_voice_uri";
-
-  function refreshVoices() {
-    if (!("speechSynthesis" in window) || !voiceSelect) return;
-    availableVoices = window.speechSynthesis.getVoices();
-
-    // Mostra solo voci italiane: non selezionare mai lingue casuali come Kashmiri.
-    const italian = availableVoices.filter(v => /^it(-|_)/i.test(v.lang || ""));
-    const saved = localStorage.getItem(VOICE_KEY);
-    const googleItalian = italian.filter(v => /google/i.test(v.name + " " + v.voiceURI));
-    const preferred = googleItalian[0] || italian.find(v => v.default) || italian[0];
-
-    voiceSelect.innerHTML = "";
-    if (!italian.length) {
-      voiceSelect.add(new Option("Nessuna voce italiana rilevata", ""));
-      if (voiceInfo) voiceInfo.textContent =
-        "Chrome non vede voci italiane. Attiva Italiano in Sintesi vocale Google nelle impostazioni Android, poi chiudi e riapri Chrome.";
-      return;
-    }
-
-    italian.forEach((voice, index) => {
-      const label = voice.name + " (" + voice.lang + ")" +
-        (/google/i.test(voice.name + " " + voice.voiceURI) ? " — Google" : "") +
-        (voice.default ? " — predefinita" : "");
-      voiceSelect.add(new Option(label, voice.voiceURI || String(index)));
-    });
-
-    let selected = italian.find(v => v.voiceURI === saved);
-    if (!selected) selected = preferred;
-    voiceSelect.value = selected ? (selected.voiceURI || String(italian.indexOf(selected))) : "";
-
-    if (voiceInfo) {
-      voiceInfo.textContent = googleItalian.length
-        ? "Voce italiana Google rilevata. Selezionala qui: SCHALKE la userà per parlare."
-        : "Sono disponibili voci italiane, ma Chrome non identifica una voce Google separata. La voce usata dipende dal motore TTS Android selezionato.";
-    }
-  }
-
-  if (voiceSelect) {
-    voiceSelect.addEventListener("change", () => {
-      const chosen = availableVoices.find(v => (v.voiceURI || String(availableVoices.indexOf(v))) === voiceSelect.value);
-      if (chosen) localStorage.setItem(VOICE_KEY, chosen.voiceURI || "");
-    });
-  }
-  if ("speechSynthesis" in window) {
-    refreshVoices();
-    window.speechSynthesis.addEventListener?.("voiceschanged", refreshVoices);
-    setTimeout(refreshVoices, 500);
-  }
 
   function getName() {
     return (localStorage.getItem("schalke_user_name") ||
@@ -247,9 +195,6 @@ input.addEventListener("keydown", event => {
     utterance.lang = "it-IT";
     utterance.rate = 1;
     utterance.pitch = 1.03;
-    const savedVoice = voiceSelect && voiceSelect.value;
-    const chosenVoice = availableVoices.find(v => (v.voiceURI || String(availableVoices.indexOf(v))) === savedVoice);
-    if (chosenVoice) utterance.voice = chosenVoice;
 
     utterance.onstart = () => {
       speaking = true;
