@@ -68,7 +68,7 @@ function calculate(text) {
     const a = Number(plusMinus[1]), b = Number(plusMinus[2]);
     return "🧠 " + formatMath(a) + " ± " + formatMath(b) + " = " + formatMath(a + b) + " oppure " + formatMath(a - b) + ".";
   }
-  const isEquation = raw.includes("=") && /\bx\b/.test(raw);
+  const isEquation = raw.includes("=") && raw.includes("x");
   const comparison = isEquation ? null : raw.match(/^(.+?)\s*(><|~~|>=|<=|>|<|==|=)\s*(.+)$/);
   if (comparison) {
     const left = evaluateMath(comparison[1]), right = evaluateMath(comparison[3]);
