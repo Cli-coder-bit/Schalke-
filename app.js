@@ -120,7 +120,7 @@ function evaluateMath(expression) {
   input = input.replace(/[\[\]{}]/g, ch => ch === "[" || ch === "{" ? "(" : ")");
   input = input.replace(/×/g, "*").replace(/÷/g, "/").replace(/:/g, "/");
   input = input.replace(/(\d)x(\d)/g, "$1*$2").replace(/(\d)x(?![a-z])/g, "$1*x");
-  const tokens = input.match(/\d+(?:\.\d+)?|x|[()+\-*/^%]/g);
+  const tokens = input.match(/\d+(?:\.\d+)?|x|[()+\-*/^%!$]/g);
   if (!tokens || tokens.join("") !== input) return null;
   let index = 0;
   const constant = n => ({ a: 0, b: n });
@@ -158,9 +158,27 @@ function evaluateMath(expression) {
       if (value.a || exponent.a || !Number.isInteger(exponent.b) || exponent.b < 0 || exponent.b > 12) throw new Error("potenza");
       value = constant(Math.pow(value.b, exponent.b));
     }
-    while (tokens[index] === "%") {
-      index++;
-      value = { a: value.a / 100, b: value.b / 100 };
+    while (tokens[index] === "%" || tokens[index] === "!" || tokens[index] === "$") {
+      const op = tokens[index++];
+      if (op === "%") {
+        value = { a: value.a / 100, b: value.b / 100 };
+      } else {
+        if (value.a !== 0 || !Number.isInteger(value.b) || value.b < 0) throw new Error("operatore");
+        if (op === "!") {
+          if (value.b > 170) throw new Error("fattoriale troppo grande");
+          let result = 1;
+          for (let n = 2; n <= value.b; n++) result *= n;
+          value = constant(result);
+        } else {
+          if (value.b > 10) throw new Error("superfattoriale troppo grande");
+          let result = 1, factorial = 1;
+          for (let n = 1; n <= value.b; n++) {
+            factorial *= n;
+            result *= factorial;
+          }
+          value = constant(result);
+        }
+      }
     }
     return value;
   }
