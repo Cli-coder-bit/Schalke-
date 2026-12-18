@@ -74,7 +74,12 @@ function calculate(text) {
     const left = evaluateMath(comparison[1]), right = evaluateMath(comparison[3]);
     if (left === null || right === null || left.a !== 0 || right.a !== 0) return "Non riesco a confrontare questi due valori: controlla l'espressione.";
     const a = left.b, b = right.b, op = comparison[2];
-    if (op === "~~" || op === "==" || op === "=") {
+    if (op === "~~") {
+      return Math.abs(a - b) <= 0.9
+        ? "✅ Vero! " + formatMath(a) + " è simile a " + formatMath(b) + "."
+        : "❌ Falso: " + formatMath(a) + " non è simile a " + formatMath(b) + " (differenza oltre 0,9).";
+    }
+    if (op === "==" || op === "=") {
       return Math.abs(a - b) < 1e-10
         ? "✅ Sì! " + formatMath(a) + " è identico a " + formatMath(b) + "."
         : "❌ No: " + formatMath(a) + " non è identico a " + formatMath(b) + ".";
