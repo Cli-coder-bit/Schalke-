@@ -54,34 +54,129 @@ function normalize(text) {
     .trim();
 }
 
-// Calcoli matematici semplici
+// SCHALKE MATEMATICA MEDIA — parser sicuro, senza eval().
 function calculate(text) {
-  const match = text.match(
-    /(-?\d+(?:[.,]\d+)?)\s*([+\-*/x])\s*(-?\d+(?:[.,]\d+)?)/
-  );
-
-  if (!match) return null;
-
-  const a = Number(match[1].replace(",", "."));
-  const b = Number(match[3].replace(",", "."));
-  const op = match[2];
-
-  let result;
-
-  switch (op) {
-    case "+": result = a + b; break;
-    case "-": result = a - b; break;
-    case "*":
-    case "x": result = a * b; break;
-    case "/":
-      if (b === 0) return "Il risultato è 0, visto che hai 0 cose e le dividi per 0 gruppi.";
-      result = a / b;
-      break;
+  const raw = String(text).toLowerCase().replace(/,/g, ".").trim();
+  if (!raw) return null;
+  const percentOf = raw.match(/^(-?\d+(?:\.\d+)?)\s*%\s*(?:di|del|della)\s*(-?\d+(?:\.\d+)?)$/);
+  if (percentOf) {
+    const result = Number(percentOf[1]) / 100 * Number(percentOf[2]);
+    return "🧠 " + percentOf[1] + "% di " + percentOf[2] + " = " + formatMath(result) + ".";
   }
+  const plusMinus = raw.match(/^(-?\d+(?:\.\d+)?)\s*\+\-\s*(\d+(?:\.\d+)?)$/);
+  if (plusMinus) {
+    const a = Number(plusMinus[1]), b = Number(plusMinus[2]);
+    return "🧠 " + formatMath(a) + " ± " + formatMath(b) + " = " + formatMath(a + b) + " oppure " + formatMath(a - b) + ".";
+  }
+  const comparison = raw.match(/^(.+?)\s*(><|~~|>=|<=|>|<|==|=)\s*(.+)$/);
+  if (comparison) {
+    const left = evaluateMath(comparison[1]), right = evaluateMath(comparison[3]);
+    if (left === null || right === null || left.a !== 0 || right.a !== 0) return "Non riesco a confrontare questi due valori: controlla l'espressione.";
+    const a = left.b, b = right.b, op = comparison[2];
+    if (op === "~~" || op === "==" || op === "=") {
+      return Math.abs(a - b) < 1e-10
+        ? "✅ Sì! " + formatMath(a) + " è identico a " + formatMath(b) + "."
+        : "❌ No: " + formatMath(a) + " non è identico a " + formatMath(b) + ".";
+    }
+    if (op === "><") {
+      const relation = a > b ? "maggiore di" : a < b ? "minore di" : "uguale a";
+      return "🧠 " + formatMath(a) + " è " + relation + " " + formatMath(b) + ".";
+    }
+    const ok = op === ">" ? a > b : op === "<" ? a < b : op === ">=" ? a >= b : a <= b;
+    return (ok ? "✅ Vero" : "❌ Falso") + ": " + formatMath(a) + " " + op + " " + formatMath(b) + ".";
+  }
+  if (raw.includes("=") && /\bx\b/.test(raw)) {
+    const sides = raw.split("=");
+    if (sides.length !== 2) return "Per ora posso risolvere un'equazione alla volta.";
+    const left = evaluateMath(sides[0]), right = evaluateMath(sides[1]);
+    if (!left || !right) return "Non riesco a leggere questa equazione. Controlla i simboli.";
+    const coefficient = left.a - right.a, constant = right.b - left.b;
+    if (Math.abs(coefficient) < 1e-10) {
+      return Math.abs(constant) < 1e-10
+        ? "🧠 L'equazione è indeterminata: è vera per ogni valore di x."
+        : "🧠 L'equazione è impossibile: non esiste un valore di x che la soddisfi.";
+    }
+    return "🧠 Risolviamo: " + raw + "\n" + formatMath(coefficient) + "x = " + formatMath(constant) + "\nx = " + formatMath(constant / coefficient) + ".";
+  }
+  const result = evaluateMath(raw);
+  if (!result || Math.abs(result.a) > 1e-10) return null;
+  return "🧠 Il risultato è " + formatMath(result.b) + ".";
+}
 
-  return Number.isFinite(result)
-    ? `🧠 Il risultato è ${result}.`
-    : "Non riesco a calcolare questo risultato.";
+function formatMath(value) {
+  if (Math.abs(value) < 1e-10) value = 0;
+  return Number(value.toFixed(10)).toString();
+}
+
+function evaluateMath(expression) {
+  let input = String(expression).replace(/\s+/g, "").replace(/,/g, ".");
+  if (!input) return null;
+  input = input.replace(/×/g, "*").replace(/÷/g, "/");
+  input = input.replace(/(\d)x(\d)/g, "$1*$2").replace(/(\d)x(?![a-z])/g, "$1*x");
+  const tokens = input.match(/\d+(?:\.\d+)?|x|[()+\-*/^%]/g);
+  if (!tokens || tokens.join("") !== input) return null;
+  let index = 0;
+  const constant = n => ({ a: 0, b: n });
+  const add = (u, v) => ({ a: u.a + v.a, b: u.b + v.b });
+  const subtract = (u, v) => ({ a: u.a - v.a, b: u.b - v.b });
+  const multiply = (u, v) => {
+    if (u.a && v.a) throw new Error("non lineare");
+    return { a: u.a * v.b + v.a * u.b, b: u.b * v.b };
+  };
+  const divide = (u, v) => {
+    if (Math.abs(v.a) > 1e-10 || Math.abs(v.b) < 1e-10) throw new Error("divisione");
+    return { a: u.a / v.b, b: u.b / v.b };
+  };
+  function primary() {
+    const token = tokens[index++];
+    if (token === "+") return primary();
+    if (token === "-") {
+      const value = primary();
+      return { a: -value.a, b: -value.b };
+    }
+    if (token === "(") {
+      const value = sum();
+      if (tokens[index++] !== ")") throw new Error("parentesi");
+      return value;
+    }
+    if (token === "x") return { a: 1, b: 0 };
+    if (token && /^\d/.test(token)) return constant(Number(token));
+    throw new Error("termine");
+  }
+  function power() {
+    let value = primary();
+    if (tokens[index] === "^") {
+      index++;
+      const exponent = primary();
+      if (value.a || exponent.a || !Number.isInteger(exponent.b) || exponent.b < 0 || exponent.b > 12) throw new Error("potenza");
+      value = constant(Math.pow(value.b, exponent.b));
+    }
+    while (tokens[index] === "%") {
+      index++;
+      value = { a: value.a / 100, b: value.b / 100 };
+    }
+    return value;
+  }
+  function product() {
+    let value = power();
+    while (tokens[index] === "*" || tokens[index] === "/") {
+      const op = tokens[index++], next = power();
+      value = op === "*" ? multiply(value, next) : divide(value, next);
+    }
+    return value;
+  }
+  function sum() {
+    let value = product();
+    while (tokens[index] === "+" || tokens[index] === "-") {
+      const op = tokens[index++], next = product();
+      value = op === "+" ? add(value, next) : subtract(value, next);
+    }
+    return value;
+  }
+  try {
+    const value = sum();
+    return index === tokens.length && Number.isFinite(value.a) && Number.isFinite(value.b) ? value : null;
+  } catch (error) { return null; }
 }
 
 function answer(text) {
@@ -117,8 +212,8 @@ if (q.startsWith("resetta chat")) {
   return "";
 }
   
-  // Matematica
-  const math = calculate(q);
+  // Matematica: usa il testo originale per mantenere simboli e spazi.
+  const math = calculate(text);
   if (math !== null) return math;
 
   if (q.includes("ciao") || q.includes("salve")) {
