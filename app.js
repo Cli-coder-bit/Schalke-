@@ -117,7 +117,8 @@ function formatMath(value) {
 function evaluateMath(expression) {
   let input = String(expression).replace(/\s+/g, "").replace(/,/g, ".");
   if (!input) return null;
-  input = input.replace(/×/g, "*").replace(/÷/g, "/");
+  input = input.replace(/[\[\]{}]/g, ch => ch === "[" || ch === "{" ? "(" : ")");
+  input = input.replace(/×/g, "*").replace(/÷/g, "/").replace(/:/g, "/");
   input = input.replace(/(\d)x(\d)/g, "$1*$2").replace(/(\d)x(?![a-z])/g, "$1*x");
   const tokens = input.match(/\d+(?:\.\d+)?|x|[()+\-*/^%]/g);
   if (!tokens || tokens.join("") !== input) return null;
