@@ -239,7 +239,7 @@ function answer(text) {
     return result.message;
   }
 // RESET CHAT
-if (q.startsWith("resetta chat")) {
+if (/^(?:resetta|azzera|cancella) chat\b/.test(q)) {
   localStorage.removeItem("schalke_chat_history");
   messages.innerHTML = "";
   addMessage("SCHALKE: Chat azzerata! 💜", "bot");
