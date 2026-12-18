@@ -68,7 +68,8 @@ function calculate(text) {
     const a = Number(plusMinus[1]), b = Number(plusMinus[2]);
     return "🧠 " + formatMath(a) + " ± " + formatMath(b) + " = " + formatMath(a + b) + " oppure " + formatMath(a - b) + ".";
   }
-  const comparison = raw.match(/^(.+?)\s*(><|~~|>=|<=|>|<|==|=)\s*(.+)$/);
+  const isEquation = raw.includes("=") && /\bx\b/.test(raw);
+  const comparison = isEquation ? null : raw.match(/^(.+?)\s*(><|~~|>=|<=|>|<|==|=)\s*(.+)$/);
   if (comparison) {
     const left = evaluateMath(comparison[1]), right = evaluateMath(comparison[3]);
     if (left === null || right === null || left.a !== 0 || right.a !== 0) return "Non riesco a confrontare questi due valori: controlla l'espressione.";
@@ -85,7 +86,7 @@ function calculate(text) {
     const ok = op === ">" ? a > b : op === "<" ? a < b : op === ">=" ? a >= b : a <= b;
     return (ok ? "✅ Vero" : "❌ Falso") + ": " + formatMath(a) + " " + op + " " + formatMath(b) + ".";
   }
-  if (raw.includes("=") && /\bx\b/.test(raw)) {
+  if (isEquation) {
     const sides = raw.split("=");
     if (sides.length !== 2) return "Per ora posso risolvere un'equazione alla volta.";
     const left = evaluateMath(sides[0]), right = evaluateMath(sides[1]);
