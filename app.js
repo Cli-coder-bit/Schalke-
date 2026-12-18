@@ -120,7 +120,7 @@ function evaluateMath(expression) {
   input = input.replace(/[\[\]{}]/g, ch => ch === "[" || ch === "{" ? "(" : ")");
   input = input.replace(/×/g, "*").replace(/÷/g, "/").replace(/:/g, "/");
   input = input.replace(/(\d)x(\d)/g, "$1*$2").replace(/(\d)x(?![a-z])/g, "$1*x");
-  const tokens = input.match(/\d+(?:\.\d+)?|x|[()+\-*/^%!$]/g);
+  const tokens = input.match(/log\d*|ln|\d+(?:\.\d+)?|x|e|[()+\-*/^%!$]/g);
   if (!tokens || tokens.join("") !== input) return null;
   let index = 0;
   const constant = n => ({ a: 0, b: n });
@@ -147,6 +147,15 @@ function evaluateMath(expression) {
       return value;
     }
     if (token === "x") return { a: 1, b: 0 };
+    if (token === "e") return constant(Math.E);
+    if (token === "log" || token === "ln" || (token && /^log\d+$/.test(token))) {
+      if (tokens[index++] !== "(") throw new Error("parentesi logaritmo");
+      const argument = sum();
+      if (tokens[index++] !== ")" || argument.a !== 0 || argument.b <= 0) throw new Error("argomento logaritmo");
+      const base = token === "ln" ? Math.E : token === "log" ? 10 : Number(token.slice(3));
+      if (!Number.isFinite(base) || base <= 0 || base === 1) throw new Error("base logaritmo");
+      return constant(Math.log(argument.b) / Math.log(base));
+    }
     if (token && /^\d/.test(token)) return constant(Number(token));
     throw new Error("termine");
   }
