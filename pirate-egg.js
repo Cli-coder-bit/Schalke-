@@ -69,12 +69,45 @@
     }
     settle(x,y);
   }
+  function trajectory(tx,ty) {
+    const sx=W/2,sy=H-35;
+    let dx=tx-sx,dy=ty-sy;
+    if(dy>-25)dy=-25;
+    const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
+    let x=sx,y=sy;
+    const points=[{x,y}];
+    for(let i=0;i<240;i++){
+      x+=dx*3;y+=dy*3;
+      if(x<R){x=R;dx=Math.abs(dx);}
+      if(x>W-R){x=W-R;dx=-Math.abs(dx);}
+      if(y<R){y=R;points.push({x,y});break;}
+      let hit=false;
+      for(const [k] of board){
+        const [r,c]=k.split(":").map(Number),p=center(r,c);
+        if(Math.hypot(x-p.x,y-p.y)<R*2-1){hit=true;break;}
+      }
+      if(i%3===0)points.push({x,y});
+      if(hit)break;
+    }
+    return points;
+  }
   function draw() {
     if(!ctx)return;
     ctx.clearRect(0,0,W,H);
     ctx.fillStyle="#100b1b";ctx.fillRect(0,0,W,H);
     for(const [k,color] of board){const [r,c]=k.split(":").map(Number),p=center(r,c);bubble(p.x,p.y,color);}
     const sx=W/2,sy=H-35;
+    // Traccia la traiettoria prevista, includendo i rimbalzi sulle pareti.
+    const path=trajectory(aim.x,aim.y);
+    ctx.save();
+    ctx.setLineDash([5,5]);
+    ctx.strokeStyle="#fff2a8";
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    path.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
     ctx.save();ctx.translate(sx,sy);
     const a=Math.atan2(aim.y-sy,aim.x-sx);
     ctx.rotate(a);
