@@ -213,6 +213,58 @@ function evaluateMath(expression) {
   } catch (error) { return null; }
 }
 
+// SCHALKE CAMBI VALUTA — riconosce simboli e codici e usa tassi aggiornati.
+const CURRENCY_SYMBOLS = {
+  "€": "EUR", "$": "USD", "£": "GBP", "¥": "JPY",
+  "₹": "INR", "₩": "KRW", "CHF": "CHF"
+};
+
+function currencyCode(value) {
+  if (!value) return null;
+  const key = value.trim().toUpperCase();
+  return CURRENCY_SYMBOLS[value.trim()] || ( /^[A-Z]{3}$/.test(key) ? key : null );
+}
+
+function parseCurrencyRequest(text) {
+  const match = String(text).trim().match(
+    /^(?:(€|\$|£|¥|₹|₩|CHF|[A-Za-z]{3})\s*)?(\d+(?:[.,]\d+)?)\s*(€|\$|£|¥|₹|₩|CHF|[A-Za-z]{3})?\s+(?:in|to|->)\s*(€|\$|£|¥|₹|₩|CHF|[A-Za-z]{3})$/i
+  );
+  if (!match) return null;
+  const from = currencyCode(match[3] || match[1]);
+  const to = currencyCode(match[4]);
+  const amount = Number(match[2].replace(",", "."));
+  if (!from || !to || !Number.isFinite(amount) || amount < 0 || from === to) return null;
+  return { amount, from, to };
+}
+
+async function convertCurrencyRequest(text) {
+  const request = parseCurrencyRequest(text);
+  if (!request) return null;
+  const { amount, from, to } = request;
+  try {
+    const response = await fetch(
+      "https://api.frankfurter.app/latest?from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to)
+    );
+    if (!response.ok) throw new Error("Tasso non disponibile");
+    const data = await response.json();
+    const rate = data.rates && data.rates[to];
+    if (!Number.isFinite(rate)) throw new Error("Valuta non supportata");
+    const result = amount * rate;
+    const formatted = new Intl.NumberFormat("it-IT", {
+      style: "currency", currency: to, maximumFractionDigits: 2
+    }).format(result);
+    const inputFormatted = new Intl.NumberFormat("it-IT", {
+      maximumFractionDigits: 2
+    }).format(amount);
+    return "💱 " + inputFormatted + " " + from + " = " + formatted +
+      " (tasso " + data.date + ": 1 " + from + " = " +
+      new Intl.NumberFormat("it-IT", { maximumFractionDigits: 6 }).format(rate) +
+      " " + to + ").";
+  } catch (error) {
+    return "Non riesco a recuperare il tasso di cambio in questo momento. Riprova tra poco.";
+  }
+}
+
 function answer(text) {
   
   const q = normalize(text);
@@ -270,10 +322,19 @@ function sendMessage() {
     return;
   }
 
+  const currencyRequest = parseCurrencyRequest(text);
+  if (currencyRequest) {
+    addMessage("SCHALKE: Sto controllando il tasso di cambio…", "bot", false);
+    convertCurrencyRequest(text).then(reply => {
+      const pending = messages.querySelector("p.bot:last-child");
+      if (pending && pending.textContent.includes("Sto controllando")) pending.remove();
+      addMessage("SCHALKE: " + reply, "bot");
+    });
+    return;
+  }
+
   const reply = answer(text);
-
   if (!reply) return;
-
   setTimeout(() => {
     addMessage("SCHALKE: " + reply, "bot");
   }, 250);
@@ -369,6 +430,15 @@ input.addEventListener("keydown", event => {
     const text = transcript.trim();
     if (!text || !liveActive) return;
     addMessage("TU: " + text, "user");
+    const currencyRequest = parseCurrencyRequest(text);
+    if (currencyRequest) {
+      convertCurrencyRequest(text).then(reply => {
+        if (!liveActive) return;
+        addMessage("SCHALKE: " + reply, "bot");
+        speak(voiceLineFor(text, reply));
+      });
+      return;
+    }
     const reply = answer(text);
     if (!reply) {
       speaking = false;
