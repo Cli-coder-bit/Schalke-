@@ -145,6 +145,8 @@
       <p>Mira e spara dal cannone: abbina almeno 3 palline dello stesso colore!</p>
       <canvas class="pirate-canvas" width="360" height="480" aria-label="Campo da gioco Bubble Shooter"></canvas>
       <div class="pirate-actions"><button class="pirate-reset" type="button">↻ Ricomincia</button><button class="pirate-done" type="button">Torna alla chat</button></div>
+      <button class="pirate-notify" type="button">LANCIA L'ASSALTO!</button>
+      <small class="pirate-notify-status" aria-live="polite">Premi per ricevere una notifica di sistema: ARRR!</small>
       <small>Usa il mouse o tocca il punto verso cui vuoi sparare.</small>
     </div>`;
     document.body.appendChild(root);
@@ -175,6 +177,33 @@
     root.querySelector(".pirate-close").addEventListener("click",close);
     root.querySelector(".pirate-done").addEventListener("click",close);
     root.querySelector(".pirate-reset").addEventListener("click",reset);
+    root.querySelector(".pirate-notify").addEventListener("click",async()=>{
+      const status=root.querySelector(".pirate-notify-status");
+      if(!("Notification" in window)){
+        status.textContent="Questo browser non supporta le notifiche di sistema.";
+        return;
+      }
+      if(Notification.permission!=="granted"){
+        status.textContent="Autorizza prima le notifiche di SCHALKE AI dalle impostazioni del browser.";
+        return;
+      }
+      try{
+        const options={body:"ARRR!",tag:"schalke-pirate-test"};
+        if("serviceWorker" in navigator){
+          const registration=await navigator.serviceWorker.getRegistration();
+          if(registration && registration.showNotification){
+            await registration.showNotification("SCHALKE AI",options);
+          }else{
+            new Notification("SCHALKE AI",options);
+          }
+        }else{
+          new Notification("SCHALKE AI",options);
+        }
+        status.textContent="Notifica inviata!";
+      }catch(error){
+        status.textContent="Impossibile inviare la notifica: controlla i permessi del browser.";
+      }
+    });
     root.addEventListener("click",e=>{if(e.target===root)close();});
     reset();
   }
