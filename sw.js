@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "schalke-pirate-egg-v3";
+const CACHE_NAME = "schalke-pirate-egg-v4";
 
 const FILES = [
   "./",
