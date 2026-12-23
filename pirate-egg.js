@@ -1,104 +1,129 @@
 (() => {
   const SECRET = "mi sento un pirata giocoso";
-  const COLORS = [
-    { name: "Blu", emoji: "🔵" },
-    { name: "Verde", emoji: "🟢" },
-    { name: "Giallo", emoji: "🟡" },
-    { name: "Arancione", emoji: "🟠" },
-    { name: "Viola", emoji: "🟣" }
-  ];
-  let board = [];
-  let selected = -1;
-  let score = 0;
-  let moves = 0;
-  let root;
-
-  function randomLevel() { return Math.floor(Math.random() * 3); }
-  function neighbours(a, b) {
-    const ar = Math.floor(a / 4), ac = a % 4;
-    const br = Math.floor(b / 4), bc = b % 4;
-    return Math.abs(ar - br) + Math.abs(ac - bc) === 1;
+  const COLORS = ["#39a9ff", "#53d769", "#ffd447", "#ff914d", "#b879ff"];
+  const W = 360, H = 480, R = 15, STEP_X = 30, STEP_Y = 26;
+  let root = null, canvas, ctx, board, current, next, score, shots, aim, gameOver;
+  const rand = () => Math.floor(Math.random() * COLORS.length);
+  const key = (r,c) => r + ":" + c;
+  const center = (r,c) => ({ x: 18 + c * STEP_X + (r % 2 ? 15 : 0), y: 22 + r * STEP_Y });
+  function reset() {
+    board = new Map();
+    for (let r=0;r<6;r++) for(let c=0;c<11-(r%2);c++) board.set(key(r,c), rand());
+    current=rand(); next=rand(); score=0; shots=0; gameOver=false;
+    aim={x:W/2,y:100}; draw();
+  }
+  function neighbours(r,c) {
+    const offsets = r%2 ? [[0,-1],[0,1],[-1,0],[-1,1],[1,0],[1,1]] : [[0,-1],[0,1],[-1,-1],[-1,0],[1,-1],[1,0]];
+    return offsets.map(([dr,dc])=>[r+dr,c+dc]);
+  }
+  function nearest(x,y) {
+    let best=null, dist=Infinity;
+    for(let r=0;r<18;r++) for(let c=0;c<11;c++) {
+      if(board.has(key(r,c))) continue;
+      const p=center(r,c), d=Math.hypot(p.x-x,p.y-y);
+      if(d<dist){dist=d;best=[r,c];}
+    }
+    return best;
+  }
+  function group(startR,startC,color) {
+    const found=new Set(), stack=[[startR,startC]];
+    while(stack.length) {
+      const [r,c]=stack.pop(), k=key(r,c);
+      if(found.has(k)||board.get(k)!==color) continue;
+      found.add(k);
+      neighbours(r,c).forEach(([nr,nc])=>{if(nr>=0&&nr<18&&nc>=0&&nc<11)stack.push([nr,nc]);});
+    }
+    return found;
+  }
+  function settle(x,y) {
+    const spot=nearest(x,y);
+    if(!spot){gameOver=true;return;}
+    const [r,c]=spot; board.set(key(r,c),current);
+    const match=group(r,c,current);
+    if(match.size>=3){match.forEach(k=>board.delete(k));score+=match.size*10;}
+    else if(r>=15){gameOver=true;}
+    current=next; next=rand(); shots++;
+    if([...board.keys()].some(k=>Number(k.split(":")[0])>=14)) {
+      if(shots%7===0) gameOver=true;
+    }
+    draw();
+  }
+  function shoot(tx,ty) {
+    if(gameOver)return;
+    const sx=W/2, sy=H-35;
+    let dx=tx-sx, dy=ty-sy;
+    if(dy> -25) dy=-25;
+    const len=Math.hypot(dx,dy)||1; dx/=len;dy/=len;
+    let x=sx,y=sy;
+    for(let i=0;i<240;i++) {
+      x+=dx*3;y+=dy*3;
+      if(x<R){x=R;dx=Math.abs(dx);}
+      if(x>W-R){x=W-R;dx=-Math.abs(dx);}
+      if(y<R){y=R;break;}
+      let hit=false;
+      for(const [k] of board) {
+        const [r,c]=k.split(":").map(Number), p=center(r,c);
+        if(Math.hypot(x-p.x,y-p.y)<R*2-1){hit=true;break;}
+      }
+      if(hit)break;
+    }
+    settle(x,y);
   }
   function draw() {
-    const grid = root.querySelector(".pirate-grid");
-    grid.innerHTML = "";
-    board.forEach((level, index) => {
-      const tile = document.createElement("button");
-      tile.type = "button";
-      tile.className = "pirate-ball" + (selected === index ? " selected" : "");
-      tile.textContent = COLORS[level].emoji;
-      tile.setAttribute("aria-label", "Pallina " + COLORS[level].name);
-      tile.addEventListener("click", () => choose(index));
-      grid.appendChild(tile);
-    });
-    root.querySelector(".pirate-score").textContent = "Punti: " + score;
-    root.querySelector(".pirate-moves").textContent = "Fusioni: " + moves;
-  }
-  function choose(index) {
-    if (selected === -1) {
-      selected = index;
-      draw();
-      return;
+    if(!ctx)return;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle="#100b1b";ctx.fillRect(0,0,W,H);
+    for(const [k,color] of board){const [r,c]=k.split(":").map(Number),p=center(r,c);bubble(p.x,p.y,color);}
+    const sx=W/2,sy=H-35;
+    ctx.save();ctx.translate(sx,sy);
+    const a=Math.atan2(aim.y-sy,aim.x-sx);
+    ctx.rotate(a);
+    ctx.fillStyle="#d8c0f4";ctx.strokeStyle="#9f72d2";ctx.lineWidth=3;
+    ctx.beginPath();ctx.roundRect(-9,-42,18,42,7);ctx.fill();ctx.stroke();
+    ctx.restore();
+    bubble(sx,sy,current);
+    bubble(315,sy,next);
+    ctx.fillStyle="#f1ddff";ctx.font="bold 13px Arial";
+    ctx.fillText("PROSSIMA",287,sy-27);
+    ctx.fillText("PUNTI "+score,12,H-13);
+    ctx.fillText("TIRI "+shots,12,18);
+    if(gameOver){
+      ctx.fillStyle="#090611cc";ctx.fillRect(0,0,W,H);
+      ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 25px Arial";
+      ctx.fillText("PARTITA FINITA!",W/2,H/2-8);
+      ctx.font="15px Arial";ctx.fillText("Premi Ricomincia per giocare ancora",W/2,H/2+20);ctx.textAlign="left";
     }
-    if (selected === index) {
-      selected = -1;
-      draw();
-      return;
-    }
-    const first = selected;
-    if (neighbours(first, index) && board[first] === board[index]) {
-      if (board[first] < COLORS.length - 1) {
-        board[first]++;
-        board[index] = randomLevel();
-        score += (board[first] + 1) * 10;
-        moves++;
-      } else {
-        board[index] = randomLevel();
-        score += 50;
-        moves++;
-      }
-      selected = -1;
-    } else {
-      selected = index;
-    }
-    draw();
   }
-  function reset() {
-    board = Array.from({ length: 16 }, randomLevel);
-    selected = -1;
-    score = 0;
-    moves = 0;
-    draw();
+  function bubble(x,y,color) {
+    const g=ctx.createRadialGradient(x-R/3,y-R/3,2,x,y,R);
+    g.addColorStop(0,"#ffffff");g.addColorStop(.22,COLORS[color]);g.addColorStop(1,"#17102b");
+    ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+    ctx.strokeStyle="#ffffff66";ctx.lineWidth=1.5;ctx.stroke();
   }
-  function close() {
-    if (root) root.remove();
-    root = null;
-  }
-  function open() {
-    if (root) return;
-    root = document.createElement("section");
-    root.className = "pirate-game";
-    root.setAttribute("role", "dialog");
-    root.setAttribute("aria-modal", "true");
-    root.setAttribute("aria-labelledby", "pirate-title");
-    root.innerHTML = `
-      <div class="pirate-card">
-        <button class="pirate-close" type="button" aria-label="Chiudi gioco">✕</button>
-        <div class="pirate-kicker">🏴‍☠️ EASTER EGG SBLOCCATO</div>
-        <h2 id="pirate-title">PIRATA GIOCOSO!</h2>
-        <p>Unisci due palline uguali vicine per creare una pallina di livello superiore.</p>
-        <div class="pirate-stats"><strong class="pirate-score">Punti: 0</strong><strong class="pirate-moves">Fusioni: 0</strong></div>
-        <div class="pirate-grid" aria-label="Griglia di palline"></div>
-        <div class="pirate-actions"><button class="pirate-reset" type="button">↻ Ricomincia</button><button class="pirate-done" type="button">Torna alla chat</button></div>
-        <small>Seleziona due palline dello stesso colore una accanto all'altra.</small>
-      </div>`;
+  function close(){if(root)root.remove();root=null;canvas=null;ctx=null;}
+  function open(){
+    if(root)return;
+    root=document.createElement("section");root.className="pirate-game";
+    root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");
+    root.innerHTML=`<div class="pirate-card pirate-shooter">
+      <button class="pirate-close" type="button" aria-label="Chiudi gioco">✕</button>
+      <div class="pirate-kicker">🏴‍☠️ EASTER EGG SBLOCCATO</div>
+      <h2>PIRATA GIOCOSO!</h2>
+      <p>Mira e spara dal cannone: abbina almeno 3 palline dello stesso colore!</p>
+      <canvas class="pirate-canvas" width="360" height="480" aria-label="Campo da gioco Bubble Shooter"></canvas>
+      <div class="pirate-actions"><button class="pirate-reset" type="button">↻ Ricomincia</button><button class="pirate-done" type="button">Torna alla chat</button></div>
+      <small>Usa il mouse o tocca il punto verso cui vuoi sparare.</small>
+    </div>`;
     document.body.appendChild(root);
-    root.querySelector(".pirate-close").addEventListener("click", close);
-    root.querySelector(".pirate-done").addEventListener("click", close);
-    root.querySelector(".pirate-reset").addEventListener("click", reset);
-    root.addEventListener("click", event => { if (event.target === root) close(); });
+    canvas=root.querySelector("canvas");ctx=canvas.getContext("2d");
+    const point=e=>{const rect=canvas.getBoundingClientRect();return{x:(e.clientX-rect.left)*W/rect.width,y:(e.clientY-rect.top)*H/rect.height};};
+    canvas.addEventListener("pointermove",e=>{aim=point(e);draw();});
+    canvas.addEventListener("pointerdown",e=>{e.preventDefault();const p=point(e);aim=p;shoot(p.x,p.y);});
+    root.querySelector(".pirate-close").addEventListener("click",close);
+    root.querySelector(".pirate-done").addEventListener("click",close);
+    root.querySelector(".pirate-reset").addEventListener("click",reset);
+    root.addEventListener("click",e=>{if(e.target===root)close();});
     reset();
-    root.querySelector(".pirate-close").focus();
   }
-  window.SchalkePirateEgg = { open, matches: text => String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase() === SECRET };
+  window.SchalkePirateEgg={open,matches:text=>String(text).normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase()===SECRET};
 })();
