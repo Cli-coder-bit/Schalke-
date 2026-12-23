@@ -139,14 +139,14 @@
     root=document.createElement("section");root.className="pirate-game";
     root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");
     root.innerHTML=`<div class="pirate-card pirate-shooter">
+      <button class="pirate-notify" type="button">LANCIA L'ASSALTO!</button>
+      <small class="pirate-notify-status" aria-live="polite">Premi per ricevere una notifica di sistema: ARRR!</small>
       <button class="pirate-close" type="button" aria-label="Chiudi gioco">✕</button>
       <div class="pirate-kicker">🏴‍☠️ EASTER EGG SBLOCCATO</div>
       <h2>PIRATA GIOCOSO!</h2>
       <p>Mira e spara dal cannone: abbina almeno 3 palline dello stesso colore!</p>
       <canvas class="pirate-canvas" width="360" height="480" aria-label="Campo da gioco Bubble Shooter"></canvas>
       <div class="pirate-actions"><button class="pirate-reset" type="button">↻ Ricomincia</button><button class="pirate-done" type="button">Torna alla chat</button></div>
-      <button class="pirate-notify" type="button">LANCIA L'ASSALTO!</button>
-      <small class="pirate-notify-status" aria-live="polite">Premi per ricevere una notifica di sistema: ARRR!</small>
       <small>Usa il mouse o tocca il punto verso cui vuoi sparare.</small>
     </div>`;
     document.body.appendChild(root);
