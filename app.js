@@ -265,6 +265,11 @@ function sendMessage() {
   addMessage("TU: " + text, "user");
   input.value = "";
 
+  if (window.SchalkePirateEgg && window.SchalkePirateEgg.matches(text)) {
+    setTimeout(() => window.SchalkePirateEgg.open(), 120);
+    return;
+  }
+
   const reply = answer(text);
 
   if (!reply) return;
