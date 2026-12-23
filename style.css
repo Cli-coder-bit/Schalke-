@@ -171,3 +171,32 @@ footer {
   to { transform: scale(1.06); filter: brightness(1.25); }
 }
 
+
+
+/* Easter egg: mini gioco di fusione delle palline */
+.pirate-game {
+  position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+  padding: 14px; background: #080511eF; backdrop-filter: blur(8px);
+}
+.pirate-card {
+  position: relative; width: min(440px, 100%); max-height: 94vh; overflow-y: auto;
+  padding: 24px; border: 1px solid #9c70d5; border-radius: 22px;
+  background: linear-gradient(145deg, #30204b, #151021);
+  box-shadow: 0 18px 60px #000b; text-align: center;
+}
+.pirate-card h2 { margin: 8px 0; color: #e5c7ff; letter-spacing: 1px; }
+.pirate-card p, .pirate-card small { color: #d3c0e8; line-height: 1.45; }
+.pirate-kicker { color: #f2ce75; font-weight: 800; font-size: .82rem; letter-spacing: 1px; }
+.pirate-close { position: absolute; right: 12px; top: 12px; padding: 8px 12px; }
+.pirate-stats { display: flex; justify-content: space-between; gap: 12px; margin: 16px 0; color: #f2d8ff; }
+.pirate-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; max-width: 310px; margin: 0 auto 18px; }
+.pirate-ball {
+  aspect-ratio: 1; padding: 0; display: grid; place-items: center; font-size: clamp(30px, 9vw, 42px);
+  border-radius: 50%; border: 2px solid #8e69b4; background: #1b1428;
+  box-shadow: inset 0 0 12px #fff2; transition: transform .12s, border-color .12s;
+}
+.pirate-ball.selected { border: 3px solid #ffe27b; transform: scale(1.08); background: #4a3564; }
+.pirate-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-bottom: 12px; }
+.pirate-actions button { min-width: 125px; }
+.pirate-reset { background: #60428a; }
+@media (max-width: 380px) { .pirate-card { padding: 18px 13px; } .pirate-grid { gap: 6px; } }
