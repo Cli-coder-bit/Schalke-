@@ -200,3 +200,10 @@ footer {
 .pirate-actions button { min-width: 125px; }
 .pirate-reset { background: #60428a; }
 @media (max-width: 380px) { .pirate-card { padding: 18px 13px; } .pirate-grid { gap: 6px; } }
+
+.pirate-shooter { width: min(440px, 100%); }
+.pirate-canvas {
+  display: block; width: min(100%, 360px); height: auto; margin: 12px auto;
+  border: 2px solid #8056a5; border-radius: 14px; background: #100b1b;
+  touch-action: none; cursor: crosshair;
+}
