@@ -1,11 +1,12 @@
 
-const CACHE_NAME = "schalke-live-voice-picker-v2";
+const CACHE_NAME = "schalke-pirate-egg-v3";
 
 const FILES = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
+  "./pirate-egg.js",
   "./school.js",
   "./manifest.json",
   "./schalke-icon.svg"
