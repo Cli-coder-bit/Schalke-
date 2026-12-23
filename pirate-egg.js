@@ -134,13 +134,50 @@
     ctx.strokeStyle="#ffffff66";ctx.lineWidth=1.5;ctx.stroke();
   }
   function close(){if(root)root.remove();root=null;canvas=null;ctx=null;}
+  async function launchNotification(){
+    if(!("Notification" in window))return;
+    let permission=Notification.permission;
+    if(permission==="default"){
+      try{permission=await Notification.requestPermission();}catch(e){return;}
+    }
+    if(permission!=="granted")return;
+    const options={body:"ARRR!",tag:"schalke-pirate-test"};
+    try{
+      if("serviceWorker" in navigator){
+        const registration=await navigator.serviceWorker.getRegistration();
+        if(registration && registration.showNotification){
+          await registration.showNotification("SCHALKE AI",options);
+          return;
+        }
+      }
+      new Notification("SCHALKE AI",options);
+    }catch(e){/* Il gioco si apre comunque se le notifiche non sono disponibili. */}
+  }
   function open(){
     if(root)return;
     root=document.createElement("section");root.className="pirate-game";
     root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");
+    root.innerHTML=`<div class="pirate-card pirate-shooter" style="text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:65vh;gap:22px;padding:28px 20px;">
+      <div class="pirate-kicker">🏴‍☠️ EASTER EGG SBLOCCATO</div>
+      <h2 style="font-size:clamp(28px,8vw,42px);margin:0;">PRONTO ALL'ARREMBAGGIO?</h2>
+      <button class="pirate-notify" type="button" style="display:block;width:100%;max-width:340px;min-height:100px;font-size:clamp(23px,6vw,32px);font-weight:900;padding:24px 18px;border-radius:20px;cursor:pointer;">LANCIA L'ASSALTO!</button>
+      <small>Premi per ricevere ARRR! e aprire il gioco.</small>
+    </div>`;
+    document.body.appendChild(root);
+    root.querySelector(".pirate-notify").addEventListener("click",async()=>{
+      const button=root.querySelector(".pirate-notify");
+      button.disabled=true;button.textContent="ALL'ARREMBAGGIO!";
+      await launchNotification();
+      close();
+      openGame();
+    });
+    root.addEventListener("click",e=>{if(e.target===root)close();});
+  }
+  function openGame(){
+    if(root)return;
+    root=document.createElement("section");root.className="pirate-game";
+    root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");
     root.innerHTML=`<div class="pirate-card pirate-shooter">
-      <button class="pirate-notify" type="button">LANCIA L'ASSALTO!</button>
-      <small class="pirate-notify-status" aria-live="polite">Premi per ricevere una notifica di sistema: ARRR!</small>
       <button class="pirate-close" type="button" aria-label="Chiudi gioco">✕</button>
       <div class="pirate-kicker">🏴‍☠️ EASTER EGG SBLOCCATO</div>
       <h2>PIRATA GIOCOSO!</h2>
@@ -177,33 +214,6 @@
     root.querySelector(".pirate-close").addEventListener("click",close);
     root.querySelector(".pirate-done").addEventListener("click",close);
     root.querySelector(".pirate-reset").addEventListener("click",reset);
-    root.querySelector(".pirate-notify").addEventListener("click",async()=>{
-      const status=root.querySelector(".pirate-notify-status");
-      if(!("Notification" in window)){
-        status.textContent="Questo browser non supporta le notifiche di sistema.";
-        return;
-      }
-      if(Notification.permission!=="granted"){
-        status.textContent="Autorizza prima le notifiche di SCHALKE AI dalle impostazioni del browser.";
-        return;
-      }
-      try{
-        const options={body:"ARRR!",tag:"schalke-pirate-test"};
-        if("serviceWorker" in navigator){
-          const registration=await navigator.serviceWorker.getRegistration();
-          if(registration && registration.showNotification){
-            await registration.showNotification("SCHALKE AI",options);
-          }else{
-            new Notification("SCHALKE AI",options);
-          }
-        }else{
-          new Notification("SCHALKE AI",options);
-        }
-        status.textContent="Notifica inviata!";
-      }catch(error){
-        status.textContent="Impossibile inviare la notifica: controlla i permessi del browser.";
-      }
-    });
     root.addEventListener("click",e=>{if(e.target===root)close();});
     reset();
   }
