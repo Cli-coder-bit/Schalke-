@@ -150,8 +150,28 @@
     document.body.appendChild(root);
     canvas=root.querySelector("canvas");ctx=canvas.getContext("2d");
     const point=e=>{const rect=canvas.getBoundingClientRect();return{x:(e.clientX-rect.left)*W/rect.width,y:(e.clientY-rect.top)*H/rect.height};};
-    canvas.addEventListener("pointermove",e=>{aim=point(e);draw();});
-    canvas.addEventListener("pointerdown",e=>{e.preventDefault();const p=point(e);aim=p;shoot(p.x,p.y);});
+    let touchAiming=false;
+    canvas.addEventListener("pointerdown",e=>{
+      e.preventDefault();
+      const p=point(e);aim=p;
+      if(e.pointerType==="touch"){
+        touchAiming=true;
+        canvas.setPointerCapture(e.pointerId);
+        draw();
+      } else {
+        shoot(p.x,p.y);
+      }
+    });
+    canvas.addEventListener("pointermove",e=>{
+      if(e.pointerType==="touch"&&!touchAiming)return;
+      aim=point(e);draw();
+    });
+    canvas.addEventListener("pointerup",e=>{
+      if(e.pointerType!=="touch"||!touchAiming)return;
+      e.preventDefault();
+      const p=point(e);aim=p;touchAiming=false;shoot(p.x,p.y);
+    });
+    canvas.addEventListener("pointercancel",()=>{touchAiming=false;});
     root.querySelector(".pirate-close").addEventListener("click",close);
     root.querySelector(".pirate-done").addEventListener("click",close);
     root.querySelector(".pirate-reset").addEventListener("click",reset);
