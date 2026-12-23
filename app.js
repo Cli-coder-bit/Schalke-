@@ -243,7 +243,7 @@ async function convertCurrencyRequest(text) {
   const { amount, from, to } = request;
   try {
     const response = await fetch(
-      "https://api.frankfurter.app/latest?from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to)
+      "https://api.frankfurter.dev/v1/latest?from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to)
     );
     if (!response.ok) throw new Error("Tasso non disponibile");
     const data = await response.json();
