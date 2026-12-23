@@ -161,7 +161,6 @@
       <div class="pirate-kicker">🏴‍☠️ EASTER EGG SBLOCCATO</div>
       <h2 style="font-size:clamp(28px,8vw,42px);margin:0;">PRONTO ALL'ARREMBAGGIO?</h2>
       <button class="pirate-notify" type="button" style="display:block;width:100%;max-width:340px;min-height:100px;font-size:clamp(23px,6vw,32px);font-weight:900;padding:24px 18px;border-radius:20px;cursor:pointer;">LANCIA L'ASSALTO!</button>
-      <small>Premi per ricevere ARRR! e aprire il gioco.</small>
     </div>`;
     document.body.appendChild(root);
     root.querySelector(".pirate-notify").addEventListener("click",async()=>{
