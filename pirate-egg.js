@@ -135,23 +135,44 @@
   }
   function close(){if(root)root.remove();root=null;canvas=null;ctx=null;}
   async function launchNotification(){
-    if(!("Notification" in window))return;
-    let permission=Notification.permission;
-    if(permission==="default"){
-      try{permission=await Notification.requestPermission();}catch(e){return;}
-    }
-    if(permission!=="granted")return;
-    const options={body:"ARRR!",tag:"schalke-pirate-test"};
-    try{
-      if("serviceWorker" in navigator){
-        const registration=await navigator.serviceWorker.getRegistration();
-        if(registration && registration.showNotification){
-          await registration.showNotification("SCHALKE AI",options);
-          return;
-        }
+    if(!("Notification" in window)) return false;
+
+    let permission = Notification.permission;
+    if(permission === "default"){
+      try {
+        permission = await Notification.requestPermission();
+      } catch(error) {
+        return false;
       }
-      new Notification("SCHALKE AI",options);
-    }catch(e){/* Il gioco si apre comunque se le notifiche non sono disponibili. */}
+    }
+    if(permission !== "granted") return false;
+
+    // Una sola notifica per pressione del pulsante; nessuna emoji o bandierina.
+    const options = {
+      body: "ARRR!",
+      tag: "schalke-pirate-assault",
+      renotify: false
+    };
+
+    // Su Android la notifica va mostrata dal Service Worker.
+    if("serviceWorker" in navigator){
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        if(registration && registration.showNotification){
+          await registration.showNotification("SCHALKE AI", options);
+          return true;
+        }
+      } catch(error) {
+        // Se il Service Worker non è disponibile, prova il metodo del browser.
+      }
+    }
+
+    try {
+      new Notification("SCHALKE AI", options);
+      return true;
+    } catch(error) {
+      return false;
+    }
   }
   function open(){
     if(root)return;
